@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pairing QR v1",
+  "type": "object",
+  "required": ["version", "offerID", "host", "port", "certificateSHA256", "expiresAt", "secret"],
+  "properties": {
+    "version": { "const": 1 },
+    "offerID": { "type": "string", "format": "uuid" },
+    "host": { "type": "string", "format": "ipv4" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "certificateSHA256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "expiresAt": { "type": "integer", "minimum": 1, "maximum": 253402300799 },
+    "secret": { "type": "string", "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$" }
+  }
+}
