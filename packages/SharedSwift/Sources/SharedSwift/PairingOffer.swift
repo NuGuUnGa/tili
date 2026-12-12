@@ -46,8 +46,7 @@ public struct PairingOffer: Sendable, Equatable {
               port > 0 else {
             throw PairingOfferError.invalidEndpoint
         }
-        guard certificateSHA256.utf8.count == 64,
-              certificateSHA256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+        guard certificateSHA256.isPairingFingerprint else {
             throw PairingOfferError.invalidFingerprint
         }
         guard secret.count == 32 else { throw PairingOfferError.invalidSecret }

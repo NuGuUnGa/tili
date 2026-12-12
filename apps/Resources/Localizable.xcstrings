@@ -1,12 +1,122 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Connection closed": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 종료"
+          }
+        }
+      }
+    },
+    "Connection timed out": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 시간 초과"
+          }
+        }
+      }
+    },
+    "Copy transport check arguments": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송 검증 인수 복사"
+          }
+        }
+      }
+    },
+    "Could not create the TLS identity": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS 인증서를 만들 수 없음"
+          }
+        }
+      }
+    },
+    "Could not start the WSS server": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WSS 서버를 시작할 수 없음"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 해제"
+          }
+        }
+      }
+    },
+    "Invalid local address": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 로컬 주소"
+          }
+        }
+      }
+    },
+    "Listening on %@:%lld": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@:%lld에서 연결 대기 중"
+          }
+        }
+      }
+    },
+    "Mac identity could not be verified": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac의 신원을 확인할 수 없음"
+          }
+        }
+      }
+    },
+    "Network connection failed": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크 연결 실패"
+          }
+        }
+      }
+    },
     "No Mac connected": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "연결된 Mac 없음"
+          }
+        }
+      }
+    },
+    "No local Wi-Fi address": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 Wi-Fi 주소 없음"
           }
         }
       }
@@ -27,6 +137,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "tili Agent 종료"
+          }
+        }
+      }
+    },
+    "Ready for pairing": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 준비 완료"
+          }
+        }
+      }
+    },
+    "Secure connection failed": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 연결 실패"
+          }
+        }
+      }
+    },
+    "Secure transport connected": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 연결 완료"
+          }
+        }
+      }
+    },
+    "Start local WSS server": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 WSS 서버 시작"
+          }
+        }
+      }
+    },
+    "Starting local WSS server": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 WSS 서버 시작 중"
+          }
+        }
+      }
+    },
+    "Stop server": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 정지"
+          }
+        }
+      }
+    },
+    "Unexpected server message": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예상하지 않은 서버 메시지"
+          }
+        }
+      }
+    },
+    "Verifying Mac": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 신원 확인 중"
           }
         }
       }
