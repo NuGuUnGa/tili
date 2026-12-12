@@ -71,12 +71,12 @@
         }
       }
     },
-    "Listening on %@:%lld": {
+    "Listening on %@:%u": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@:%lld에서 연결 대기 중"
+            "value": "%@:%u에서 연결 대기 중"
           }
         }
       }
