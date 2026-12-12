@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "No Mac connected": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 Mac 없음"
+          }
+        }
+      }
+    },
+    "QR protocol v%lld": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 규격 v%lld"
+          }
+        }
+      }
+    },
+    "Quit tili Agent": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tili Agent 종료"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

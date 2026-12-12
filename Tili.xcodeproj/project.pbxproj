@@ -1,0 +1,348 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		53001CF437151BD964F40902 /* TiliApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB62E463BB8CC3F28FD6242 /* TiliApp.swift */; };
+		8597E29D45F8651CB61DF041 /* ConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 473E88A206061E063DD7AAAE /* ConnectionView.swift */; };
+		EAA02B2D1A46372B73388E28 /* SharedSwift in Tili Frameworks */ = {isa = PBXBuildFile; productRef = 66BB4AA52FA7662429E2E73B /* SharedSwift for Tili */; };
+		97EBEDF55BA3DB406387703B /* Localizable.xcstrings in Tili Resources */ = {isa = PBXBuildFile; fileRef = DDFDA7D0CEFB8C6B7C53EE6A /* Localizable.xcstrings */; };
+		E5C436C198970F8BACA703C4 /* TiliAgentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F02FD740C9E5FA76A388FF /* TiliAgentApp.swift */; };
+		E06B2EE1D4198EE6AAB5A1A6 /* AgentMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0D496508FC8055F9E9AF5D1 /* AgentMenu.swift */; };
+		30EDB7B102E397F6D7BA8F34 /* SharedSwift in TiliAgent Frameworks */ = {isa = PBXBuildFile; productRef = 9A909CDF58ED77D85F65AB34 /* SharedSwift for TiliAgent */; };
+		1F9344BCBE7B3DB6729BA7A6 /* Localizable.xcstrings in TiliAgent Resources */ = {isa = PBXBuildFile; fileRef = DDFDA7D0CEFB8C6B7C53EE6A /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		DDFDA7D0CEFB8C6B7C53EE6A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		3CB62E463BB8CC3F28FD6242 /* TiliApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiliApp.swift; sourceTree = "<group>"; };
+		473E88A206061E063DD7AAAE /* ConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionView.swift; sourceTree = "<group>"; };
+		D0CA2AAAF27BEF23E00DB168 /* Tili.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tili.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		04F02FD740C9E5FA76A388FF /* TiliAgentApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiliAgentApp.swift; sourceTree = "<group>"; };
+		E0D496508FC8055F9E9AF5D1 /* AgentMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentMenu.swift; sourceTree = "<group>"; };
+		CE86D13923B661ACE2E08F43 /* TiliAgent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TiliAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		761B2C0DF15F60C4663D54B2 /* Tili Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EAA02B2D1A46372B73388E28 /* SharedSwift in Tili Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B661E59C626E0A5460F3D7E6 /* TiliAgent Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				30EDB7B102E397F6D7BA8F34 /* SharedSwift in TiliAgent Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		ACA16EC71E4125BC7D8202DD /* App Resources */ = {
+			isa = PBXGroup;
+			children = (
+				DDFDA7D0CEFB8C6B7C53EE6A /* Localizable.xcstrings */,
+			);
+			name = Resources;
+			path = apps/Resources;
+			sourceTree = "<group>";
+		};
+		7D5D3DDF24DE45D88EA6147F /* Tili sources */ = {
+			isa = PBXGroup;
+			children = (
+				3CB62E463BB8CC3F28FD6242 /* TiliApp.swift */,
+				473E88A206061E063DD7AAAE /* ConnectionView.swift */,
+			);
+			name = "Tili sources";
+			path = "apps/ios";
+			sourceTree = "<group>";
+		};
+		E371D0D8B8AE61EF483ACD48 /* TiliAgent sources */ = {
+			isa = PBXGroup;
+			children = (
+				04F02FD740C9E5FA76A388FF /* TiliAgentApp.swift */,
+				E0D496508FC8055F9E9AF5D1 /* AgentMenu.swift */,
+			);
+			name = "TiliAgent sources";
+			path = "apps/macos-agent";
+			sourceTree = "<group>";
+		};
+		C649629229F6187C3D12CE69 /* Main Group */ = {
+			isa = PBXGroup;
+			children = (
+				7D5D3DDF24DE45D88EA6147F /* Tili sources */,
+				E371D0D8B8AE61EF483ACD48 /* TiliAgent sources */,
+				ACA16EC71E4125BC7D8202DD /* App Resources */,
+				FE0A091FDBFB3E9C31B7A1BD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FE0A091FDBFB3E9C31B7A1BD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D0CA2AAAF27BEF23E00DB168 /* Tili.app */,
+				CE86D13923B661ACE2E08F43 /* TiliAgent.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4398DFFEAFD27A04499B86B5 /* Tili */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5FCC00890ED7296F91FB573A /* Configurations for Tili */;
+			buildPhases = (
+				F4BE59F226EC251666106EC5 /* Tili Sources */,
+				761B2C0DF15F60C4663D54B2 /* Tili Frameworks */,
+				00F5BAFEAD2809EEB3566825 /* Tili Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Tili;
+			packageProductDependencies = (
+				66BB4AA52FA7662429E2E73B /* SharedSwift for Tili */,
+			);
+			productName = Tili;
+			productReference = D0CA2AAAF27BEF23E00DB168 /* Tili.app */;
+			productType = "com.apple.product-type.application";
+		};
+		950B6DDB39244F8CA14E09BE /* TiliAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10175A0B41F26AFFEA451405 /* Configurations for TiliAgent */;
+			buildPhases = (
+				452A5B59B51B2FFD90EB806F /* TiliAgent Sources */,
+				B661E59C626E0A5460F3D7E6 /* TiliAgent Frameworks */,
+				B62F628F74FE2211B0ADD943 /* TiliAgent Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = TiliAgent;
+			packageProductDependencies = (
+				9A909CDF58ED77D85F65AB34 /* SharedSwift for TiliAgent */,
+			);
+			productName = TiliAgent;
+			productReference = CE86D13923B661ACE2E08F43 /* TiliAgent.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F6F4DA8D93E88A08220E03B7 /* Project */ = {
+			isa = PBXProject;
+			buildConfigurationList = CA5A6DD8463396A907A7571F /* Configurations for Project */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, ko, Base);
+			mainGroup = C649629229F6187C3D12CE69 /* Main Group */;
+			packageReferences = (
+				CB75035BBAF4432F0EE8E5AD /* SharedSwift local package */,
+			);
+			productRefGroup = FE0A091FDBFB3E9C31B7A1BD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4398DFFEAFD27A04499B86B5 /* Tili */,
+				950B6DDB39244F8CA14E09BE /* TiliAgent */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00F5BAFEAD2809EEB3566825 /* Tili Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				97EBEDF55BA3DB406387703B /* Localizable.xcstrings in Tili Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B62F628F74FE2211B0ADD943 /* TiliAgent Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1F9344BCBE7B3DB6729BA7A6 /* Localizable.xcstrings in TiliAgent Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F4BE59F226EC251666106EC5 /* Tili Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				53001CF437151BD964F40902 /* TiliApp.swift in Sources */,
+				8597E29D45F8651CB61DF041 /* ConnectionView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		452A5B59B51B2FFD90EB806F /* TiliAgent Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E5C436C198970F8BACA703C4 /* TiliAgentApp.swift in Sources */,
+				E06B2EE1D4198EE6AAB5A1A6 /* AgentMenu.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4C991894404DE91D42E853E6 /* Debug for Tili */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = tili;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuguunga.tili;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		0EB96C41B913C6ABD98B2335 /* Release for Tili */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = tili;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuguunga.tili;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		535E218180A2DF8E1050810C /* Debug for TiliAgent */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "tili Agent";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuguunga.tili.agent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		279773413A4F3D78BE24581F /* Release for TiliAgent */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "tili Agent";
+				INFOPLIST_KEY_LSUIElement = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nuguunga.tili.agent;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		6859DEFEAAEA9064F8EF6499 /* Debug for Project */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				SWIFT_VERSION = 6.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ONLY_ACTIVE_ARCH = YES;
+				ENABLE_TESTABILITY = YES;
+			};
+			name = Debug;
+		};
+		CB0996DC083004E3340A732C /* Release for Project */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				SWIFT_VERSION = 6.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5FCC00890ED7296F91FB573A /* Configurations for Tili */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C991894404DE91D42E853E6 /* Debug for Tili */,
+				0EB96C41B913C6ABD98B2335 /* Release for Tili */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		10175A0B41F26AFFEA451405 /* Configurations for TiliAgent */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				535E218180A2DF8E1050810C /* Debug for TiliAgent */,
+				279773413A4F3D78BE24581F /* Release for TiliAgent */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CA5A6DD8463396A907A7571F /* Configurations for Project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6859DEFEAAEA9064F8EF6499 /* Debug for Project */,
+				CB0996DC083004E3340A732C /* Release for Project */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		CB75035BBAF4432F0EE8E5AD /* SharedSwift local package */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = packages/SharedSwift;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		66BB4AA52FA7662429E2E73B /* SharedSwift for Tili */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CB75035BBAF4432F0EE8E5AD /* SharedSwift local package */;
+			productName = SharedSwift;
+		};
+		9A909CDF58ED77D85F65AB34 /* SharedSwift for TiliAgent */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CB75035BBAF4432F0EE8E5AD /* SharedSwift local package */;
+			productName = SharedSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F6F4DA8D93E88A08220E03B7 /* Project */;
+}
