@@ -6,7 +6,7 @@
 
 ## 앱 빌드 및 실행
 
-Swift 6 이상을 제공하는 Xcode에서 `Tili.xcodeproj`를 연다. 메뉴바 Agent는 `TiliAgent` scheme에서 **My Mac**을 대상으로, 모바일 앱은 `Tili` scheme에서 iPhone 또는 iPad 시뮬레이터를 대상으로 Run한다. Agent 실행 후 메뉴바에 있는 데스크톱 아이콘을 연다.
+TLS 신원 생성에 필요한 Security SDK를 제공하는 Xcode 26.3 이상에서 `Tili.xcodeproj`를 연다. 메뉴바 Agent는 `TiliAgent` scheme에서 **My Mac**을 대상으로, 모바일 앱은 `Tili` scheme에서 iPhone 또는 iPad 시뮬레이터를 대상으로 Run한다. Agent 실행 후 메뉴바에 있는 데스크톱 아이콘을 연다.
 
 저장소 루트에서 서명 없이 빌드를 확인할 수 있다.
 
@@ -27,3 +27,13 @@ xcrun swift test --package-path packages/SharedSwift
 상세 검증 절차와 v0.1 명세는 [workspace 개발 문서](https://github.com/NuGuUnGa/workspace/blob/main/docs/DEVELOPMENT.md)에서 확인한다. 작업 전에 [공식 개발 지침](https://github.com/NuGuUnGa/workspace/blob/main/AGENTS.md)을 읽는다.
 
 라이선스는 미정이다.
+
+## 로컬 WSS 확인
+
+macOS Agent 메뉴에서 로컬 WSS 서버를 시작한다. Debug 빌드에서는 메뉴의 **전송 검증 인수 복사**로 공개 주소, 포트, 인증서 지문을 복사할 수 있다. 이를 `Tili` scheme의 Run 인수에 설정하거나 시뮬레이터에서 실행한다.
+
+```sh
+xcrun simctl launch '<simulator-id>' com.nuguunga.tili --wss-check '<host>' '<port>' '<leaf-sha256>'
+```
+
+앱에서 **페어링 준비 완료**가 표시되면 WSS 연결과 서버 신원 검증이 끝난 상태다. 이 단계의 메시지는 WebSocket 제어 프레임으로 제한한다. 로컬 Wi-Fi 설정 또는 앱 권한에 따라 연결이 차단될 수 있다.
