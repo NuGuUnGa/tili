@@ -6,7 +6,7 @@
 
 ## 앱 빌드 및 실행
 
-Swift 6 이상을 제공하는 Xcode에서 `Tili.xcodeproj`를 연다. 메뉴바 Agent는 `TiliAgent` scheme에서 **My Mac**을 대상으로, 모바일 앱은 `Tili` scheme에서 iPhone 또는 iPad 시뮬레이터를 대상으로 Run한다. Agent 실행 후 메뉴바에 있는 데스크톱 아이콘을 연다.
+TLS 신원 생성에 필요한 Security SDK를 제공하는 Xcode 26.3 이상에서 `Tili.xcodeproj`를 연다. 메뉴바 Agent는 `TiliAgent` scheme에서 **My Mac**을 대상으로, 모바일 앱은 `Tili` scheme에서 iPhone 또는 iPad 시뮬레이터를 대상으로 Run한다. Agent 실행 후 메뉴바에 있는 데스크톱 아이콘을 연다.
 
 저장소 루트에서 서명 없이 빌드를 확인할 수 있다.
 
