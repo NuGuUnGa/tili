@@ -115,8 +115,9 @@ struct WSSIntegrationTests {
         #expect(client.state == .failed(.tls))
         let bytes = try #require(probe.initialBytes)
         #expect(bytes.first == 0x16) // TLS Handshake record, before any HTTP Upgrade.
-        #expect(bytes.range(of: offer.secret) == nil)
-        #expect(bytes.range(of: Data(offer.secret.base64EncodedString().utf8)) == nil)
+        let secretWasSent = bytes.range(of: offer.secret) != nil
+            || bytes.range(of: Data(offer.secret.base64EncodedString().utf8)) != nil
+        #expect(!secretWasSent)
     }
 
     @Test func stoppedListenerReturnsNetworkFailure() async throws {
