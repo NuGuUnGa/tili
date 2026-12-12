@@ -24,3 +24,11 @@ jobs:
         run: swift build --package-path packages/SharedSwift
       - name: Test
         run: swift test --package-path packages/SharedSwift
+      - name: Build macOS Agent
+        run: >-
+          xcodebuild -project Tili.xcodeproj -scheme TiliAgent
+          -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Build iPhone and iPad app
+        run: >-
+          xcodebuild -project Tili.xcodeproj -scheme Tili
+          -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
