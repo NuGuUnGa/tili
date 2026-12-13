@@ -20,6 +20,7 @@ public actor PairingOffers {
     private let clock: @Sendable () -> ContinuousClock.Instant
     private let verificationKey = SymmetricKey(size: .bits256)
     private var active: ActiveOffer?
+    private var expiredOfferID: UUID?
 
     public init() {
         clock = { ContinuousClock.now }
@@ -42,6 +43,7 @@ public actor PairingOffers {
             expirySeconds: Int64(Date.now.timeIntervalSince1970) + Int64(Self.lifetimeSeconds),
             secret: Data(secret)
         )
+        expiredOfferID = nil
         active = ActiveOffer(
             id: payload.offerID,
             verifier: HMAC<SHA256>.authenticationCode(for: payload.secret, using: verificationKey),
@@ -51,25 +53,35 @@ public actor PairingOffers {
     }
 
     public func cancel() {
+        expiredOfferID = nil
         active = nil
     }
 
     public func redeem(offerID: UUID, secret: Data) -> Bool {
-        guard var offer = active else { return false }
+        authenticate(offerID: offerID, secret: secret) == .accepted
+    }
+
+    enum Redemption {
+        case accepted, rejected, expired, exhausted
+    }
+
+    func authenticate(offerID: UUID, secret: Data) -> Redemption {
+        if expiredOfferID == offerID { return .expired }
+        guard var offer = active, offer.id == offerID else { return .rejected }
         guard clock() < offer.deadline else {
+            expiredOfferID = offerID
             active = nil
-            return false
+            return .expired
         }
-        guard offer.id == offerID else { return false }
 
         if secret.count == 32,
            HMAC<SHA256>.isValidAuthenticationCode(offer.verifier, authenticating: secret, using: verificationKey) {
             active = nil
-            return true
+            return .accepted
         }
 
         offer.attemptsRemaining -= 1
         active = offer.attemptsRemaining == 0 ? nil : offer
-        return false
+        return active == nil ? .exhausted : .rejected
     }
 }

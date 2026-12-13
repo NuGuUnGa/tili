@@ -1,32 +1,107 @@
+import AVFoundation
 import SharedSwift
 import SwiftUI
+import VisionKit
 
 struct ConnectionView: View {
-    let state: PinnedWSSClient.State
-    let pairingProtocolVersion: Int
-    let disconnect: () -> Void
+    @ObservedObject var client: PinnedWSSClient
+    @Environment(\.openURL) private var openURL
+    @State private var scanning = false
+    @State private var requestingCamera = false
+    @State private var notice: Notice?
+
+    private enum Notice {
+        case invalidQR, unsupportedVersion, cameraDenied, cameraUnavailable
+    }
 
     var body: some View {
         ContentUnavailableView {
             Label(title, systemImage: "desktopcomputer")
         } description: {
-            if state == .verified {
-                Text("Ready for pairing")
+            if client.state == .paired {
+                Text("QR accepted. This app does not keep a session yet.")
             } else {
-                Text("QR protocol v\(pairingProtocolVersion)")
+                Text("QR protocol v\(PairingOffer.version)")
             }
         } actions: {
-            if state == .connecting || state == .verified {
-                Button("Disconnect", action: disconnect)
+            switch client.state {
+            case .connecting, .verified, .authenticating, .paired:
+                Button("Disconnect", action: client.disconnect)
+            default:
+                Button("Scan pairing QR") { requestCamera() }
+                    .disabled(requestingCamera || scanning)
+            }
+            if notice == .cameraDenied || client.state == .failed(.localNetworkDenied) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            }
+        }
+        .sheet(isPresented: $scanning) {
+            NavigationStack {
+                PairingScanner(scan: readQR, fail: {
+                    guard scanning else { return }
+                    scanning = false
+                    notice = .cameraUnavailable
+                })
+                .navigationTitle("Scan pairing QR")
+                .toolbar { Button("Cancel") { scanning = false } }
             }
         }
     }
 
+    private func requestCamera() {
+        guard !requestingCamera else { return }
+        notice = nil
+        guard DataScannerViewController.isSupported else {
+            notice = .cameraUnavailable
+            return
+        }
+        requestingCamera = true
+        Task { @MainActor in
+            defer { requestingCamera = false }
+            let granted: Bool
+            switch AVCaptureDevice.authorizationStatus(for: .video) {
+            case .authorized: granted = true
+            case .notDetermined: granted = await AVCaptureDevice.requestAccess(for: .video)
+            default: granted = false
+            }
+            guard granted else { notice = .cameraDenied; return }
+            guard DataScannerViewController.isAvailable else { notice = .cameraUnavailable; return }
+            scanning = true
+        }
+    }
+
+    private func readQR(_ payload: String) {
+        guard scanning else { return }
+        scanning = false
+        do {
+            let offer = try PairingOffer.decodeQR(Data(payload.utf8))
+            client.pair(offer: offer)
+        } catch PairingOfferError.unsupportedVersion {
+            notice = .unsupportedVersion
+        } catch {
+            notice = .invalidQR
+        }
+    }
+
     private var title: LocalizedStringKey {
-        switch state {
+        if let notice {
+            switch notice {
+            case .invalidQR: return "Invalid pairing QR"
+            case .unsupportedVersion: return "Unsupported QR version"
+            case .cameraDenied: return "Camera access denied"
+            case .cameraUnavailable: return "Camera scanner unavailable"
+            }
+        }
+        return switch client.state {
         case .idle: "No Mac connected"
         case .connecting: "Verifying Mac"
         case .verified: "Secure transport connected"
+        case .authenticating: "Verifying pairing QR"
+        case .paired: "Pairing verified"
+        case .rejected: "Pairing rejected. Request a new QR."
+        case .expired: "Pairing QR expired"
         case .closed: "Connection closed"
         case .failed(let failure):
             switch failure {
@@ -34,6 +109,7 @@ struct ConnectionView: View {
             case .serverIdentity: "Mac identity could not be verified"
             case .tls: "Secure connection failed"
             case .network: "Network connection failed"
+            case .localNetworkDenied: "Local network access denied"
             case .timedOut: "Connection timed out"
             case .unexpectedMessage: "Unexpected server message"
             }

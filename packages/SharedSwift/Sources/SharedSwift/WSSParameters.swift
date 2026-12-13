@@ -16,7 +16,7 @@ enum WSSParameters {
 
         let webSocket = NWProtocolWebSocket.Options()
         webSocket.autoReplyPing = true
-        // Issue #3 only exchanges control frames. Bound incoming application frames before rejecting them.
+        // Bound incoming frames before decoding the pairing envelope.
         webSocket.maximumMessageSize = 1024
         let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         parameters.preferNoProxies = true
@@ -40,7 +40,7 @@ enum WSSParameters {
 
 extension WSSParameters {
     enum Frame {
-        case control, closed, unsupported, failed
+        case control, closed, binary, unsupported, failed
     }
 
     static func incomingFrame(_ context: NWConnection.ContentContext?, complete: Bool, error: NWError?) -> Frame {
@@ -49,11 +49,20 @@ extension WSSParameters {
             switch metadata.opcode {
             case .close: return .closed
             case .ping, .pong: return .control
+            case .binary: return complete && error == nil ? .binary : .failed
             default: return .unsupported
             }
         }
         if error != nil { return .failed }
         return complete ? .closed : .unsupported
+    }
+
+    static func sendPairingMessage(_ data: Data, on connection: NWConnection,
+                                   completion: @escaping @Sendable (NWError?) -> Void) {
+        let frame = NWProtocolWebSocket.Metadata(opcode: .binary)
+        let context = NWConnection.ContentContext(identifier: "pairing", metadata: [frame])
+        connection.send(content: data, contentContext: context, isComplete: true,
+                        completion: .contentProcessed(completion))
     }
 
     static func close(_ connection: NWConnection) {
