@@ -214,7 +214,9 @@ struct WSSIntegrationTests {
         first.pair(offer: offer)
         second.pair(offer: offer)
         try await eventually { self.ended(first) && self.ended(second) }
-        #expect([first.state, second.state].filter { $0 == .paired }.count == 1)
+        let firstPaired = first.state == .paired
+        let secondPaired = second.state == .paired
+        #expect(firstPaired != secondPaired)
     }
 
     private func ended(_ client: PinnedWSSClient) -> Bool {
