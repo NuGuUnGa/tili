@@ -6,6 +6,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA043C000000000000000002 /* PairingScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA043C000000000000000001 /* PairingScanner.swift */; };
 		53001CF437151BD964F40902 /* TiliApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB62E463BB8CC3F28FD6242 /* TiliApp.swift */; };
 		8597E29D45F8651CB61DF041 /* ConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 473E88A206061E063DD7AAAE /* ConnectionView.swift */; };
 		EAA02B2D1A46372B73388E28 /* SharedSwift in Tili Frameworks */ = {isa = PBXBuildFile; productRef = 66BB4AA52FA7662429E2E73B /* SharedSwift for Tili */; };
@@ -17,6 +18,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA043C000000000000000001 /* PairingScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingScanner.swift; sourceTree = "<group>"; };
 		DDFDA7D0CEFB8C6B7C53EE6A /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		3CB62E463BB8CC3F28FD6242 /* TiliApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiliApp.swift; sourceTree = "<group>"; };
 		473E88A206061E063DD7AAAE /* ConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionView.swift; sourceTree = "<group>"; };
@@ -60,6 +62,7 @@
 			children = (
 				3CB62E463BB8CC3F28FD6242 /* TiliApp.swift */,
 				473E88A206061E063DD7AAAE /* ConnectionView.swift */,
+				AA043C000000000000000001 /* PairingScanner.swift */,
 			);
 			name = "Tili sources";
 			path = "apps/ios";
@@ -183,6 +186,7 @@
 			files = (
 				53001CF437151BD964F40902 /* TiliApp.swift in Sources */,
 				8597E29D45F8651CB61DF041 /* ConnectionView.swift in Sources */,
+				AA043C000000000000000002 /* PairingScanner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -205,6 +209,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = tili;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the QR code on your Mac to pair with tili.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to the tili Agent on your local Wi-Fi network.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -227,6 +232,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = tili;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Scan the QR code on your Mac to pair with tili.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to the tili Agent on your local Wi-Fi network.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

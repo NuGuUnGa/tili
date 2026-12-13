@@ -14,6 +14,7 @@ struct TiliAgentApp: App {
                 NSApplication.shared.terminate(nil)
             }
         }
+        .menuBarExtraStyle(.window)
     }
 
     private func start() {

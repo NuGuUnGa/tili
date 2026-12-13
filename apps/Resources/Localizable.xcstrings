@@ -1,6 +1,56 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld seconds remaining": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld초 남음"
+          }
+        }
+      }
+    },
+    "Camera access denied": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 접근이 거부됨"
+          }
+        }
+      }
+    },
+    "Camera scanner unavailable": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 스캐너를 사용할 수 없음"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
+          }
+        }
+      }
+    },
+    "Cancel pairing": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 취소"
+          }
+        }
+      }
+    },
     "Connection closed": {
       "localizations": {
         "ko": {
@@ -41,6 +91,16 @@
         }
       }
     },
+    "Could not generate pairing QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 QR을 만들 수 없음"
+          }
+        }
+      }
+    },
     "Could not start the WSS server": {
       "localizations": {
         "ko": {
@@ -61,6 +121,26 @@
         }
       }
     },
+    "Expires at %@": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료 시각 %@"
+          }
+        }
+      }
+    },
+    "Generating pairing QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 QR 생성 중"
+          }
+        }
+      }
+    },
     "Invalid local address": {
       "localizations": {
         "ko": {
@@ -71,12 +151,42 @@
         }
       }
     },
+    "Invalid pairing QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘못된 페어링 QR"
+          }
+        }
+      }
+    },
+    "Issue a new QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 재발급"
+          }
+        }
+      }
+    },
     "Listening on %@:%u": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "%@:%u에서 연결 대기 중"
+          }
+        }
+      }
+    },
+    "Local network access denied": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 네트워크 접근이 거부됨"
           }
         }
       }
@@ -121,6 +231,66 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 열기"
+          }
+        }
+      }
+    },
+    "Pairing QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 QR"
+          }
+        }
+      }
+    },
+    "Pairing QR expired": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR이 만료됨"
+          }
+        }
+      }
+    },
+    "Pairing rejected. Request a new QR.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링이 거부됐습니다. 새 QR을 발급하세요."
+          }
+        }
+      }
+    },
+    "Pairing verified": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 인증 완료"
+          }
+        }
+      }
+    },
+    "QR accepted. This app does not keep a session yet.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 인증이 완료됐습니다. 현재 앱은 세션을 저장하지 않습니다."
+          }
+        }
+      }
+    },
     "QR protocol v%lld": {
       "localizations": {
         "ko": {
@@ -151,6 +321,16 @@
         }
       }
     },
+    "Scan pairing QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 QR 스캔"
+          }
+        }
+      }
+    },
     "Secure connection failed": {
       "localizations": {
         "ko": {
@@ -167,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "보안 연결 완료"
+          }
+        }
+      }
+    },
+    "Start QR pairing": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 페어링 시작"
           }
         }
       }
@@ -211,12 +401,32 @@
         }
       }
     },
+    "Unsupported QR version": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지원하지 않는 QR 버전"
+          }
+        }
+      }
+    },
     "Verifying Mac": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "Mac 신원 확인 중"
+          }
+        }
+      }
+    },
+    "Verifying pairing QR": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 QR 확인 중"
           }
         }
       }

@@ -8,16 +8,17 @@ import Security
 @MainActor
 public final class PinnedWSSClient: ObservableObject {
     public enum State: Equatable {
-        case idle, connecting, verified, closed
+        case idle, connecting, verified, authenticating, paired, rejected, expired, closed
         case failed(Failure)
     }
 
     public enum Failure: Error, Equatable {
-        case invalidEndpoint, serverIdentity, tls, network, timedOut, unexpectedMessage
+        case invalidEndpoint, serverIdentity, tls, network, localNetworkDenied, timedOut, unexpectedMessage
     }
 
     @Published public private(set) var state: State = .idle
 
+    private var pendingOffer: PairingOffer?
     private var connection: NWConnection?
     private var deadline: Task<Void, Never>?
 
@@ -31,7 +32,20 @@ public final class PinnedWSSClient: ObservableObject {
         connect(to: endpoint)
     }
 
+    public func pair(offer: PairingOffer) {
+        guard state != .connecting, state != .authenticating, state != .paired else { return }
+        guard let endpoint = try? LocalWSSEndpoint(offer: offer) else {
+            finish(.failed(.invalidEndpoint))
+            return
+        }
+        open(endpoint, pairingOffer: offer)
+    }
+
     public func connect(to endpoint: LocalWSSEndpoint) {
+        open(endpoint, pairingOffer: nil)
+    }
+
+    private func open(_ endpoint: LocalWSSEndpoint, pairingOffer: PairingOffer?) {
         var components = URLComponents()
         components.scheme = "wss"
         components.host = endpoint.host
@@ -42,6 +56,7 @@ public final class PinnedWSSClient: ObservableObject {
             return
         }
         finish(.connecting)
+        pendingOffer = pairingOffer
         let trustCheck = TrustCheck()
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { _, trust, complete in
@@ -68,9 +83,13 @@ public final class PinnedWSSClient: ObservableObject {
                     self.deadline?.cancel()
                     self.deadline = nil
                     self.state = .verified
+                    if let offer = self.pendingOffer {
+                        self.pendingOffer = nil
+                        self.sendPairingRequest(for: offer, on: connection)
+                    }
                     self.receive(on: connection)
                 case .failed(let error), .waiting(let error):
-                    self.finish(.failed(self.failure(for: error, trustCheck: trustCheck)))
+                    self.finish(.failed(self.failure(for: error, trustCheck: trustCheck, connection: connection)))
                 case .cancelled:
                     self.finish(.closed)
                 default:
@@ -78,21 +97,40 @@ public final class PinnedWSSClient: ObservableObject {
                 }
             }
         }
+        startDeadline()
+        connection.start(queue: .main)
+    }
+
+    private func startDeadline() {
         deadline = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(10)) }
             catch { return }
             guard !Task.isCancelled else { return }
             self?.finish(.failed(.timedOut))
         }
-        connection.start(queue: .main)
+    }
+
+    private func sendPairingRequest(for offer: PairingOffer, on connection: NWConnection) {
+        guard state == .verified, let data = try? JSONEncoder().encode(PairingRequest(offer: offer)) else {
+            finish(.failed(.unexpectedMessage))
+            return
+        }
+        state = .authenticating
+        startDeadline()
+        WSSParameters.sendPairingMessage(data, on: connection) { [weak self, weak connection] error in
+            MainActor.assumeIsolated {
+                guard let self, let connection, self.connection === connection, error != nil else { return }
+                self.finish(.failed(.network))
+            }
+        }
     }
 
     public func disconnect() {
-        finish(.closed, sendClose: state == .verified)
+        finish(.closed, sendClose: state == .verified || state == .authenticating)
     }
 
     private func receive(on connection: NWConnection) {
-        connection.receiveMessage { [weak self, weak connection] _, context, complete, error in
+        connection.receiveMessage { [weak self, weak connection] data, context, complete, error in
             MainActor.assumeIsolated {
                 guard let self, let connection, self.connection === connection else { return }
                 switch WSSParameters.incomingFrame(context, complete: complete, error: error) {
@@ -102,6 +140,16 @@ public final class PinnedWSSClient: ObservableObject {
                     self.finish(.closed, sendClose: true)
                 case .failed:
                     self.finish(.failed(.network))
+                case .binary:
+                    guard self.state == .authenticating, let data, let result = PairingReply.decode(data) else {
+                        self.finish(.failed(.unexpectedMessage))
+                        return
+                    }
+                    switch result {
+                    case .accepted: self.finish(.paired, sendClose: true)
+                    case .rejected: self.finish(.rejected, sendClose: true)
+                    case .expired: self.finish(.expired, sendClose: true)
+                    }
                 case .unsupported:
                     self.finish(.failed(.unexpectedMessage))
                 }
@@ -112,6 +160,7 @@ public final class PinnedWSSClient: ObservableObject {
     private func finish(_ state: State, sendClose: Bool = false) {
         deadline?.cancel()
         deadline = nil
+        pendingOffer = nil
         let previous = connection
         connection = nil
         if let previous {
@@ -121,8 +170,9 @@ public final class PinnedWSSClient: ObservableObject {
         self.state = state
     }
 
-    private func failure(for error: NWError, trustCheck: TrustCheck) -> Failure {
+    private func failure(for error: NWError, trustCheck: TrustCheck, connection: NWConnection) -> Failure {
         if trustCheck.accepted == false { return .serverIdentity }
+        if connection.currentPath?.unsatisfiedReason == .localNetworkDenied { return .localNetworkDenied }
         if case .tls = error { return .tls }
         return .network
     }

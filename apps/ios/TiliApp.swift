@@ -7,8 +7,7 @@ struct TiliApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ConnectionView(state: client.state, pairingProtocolVersion: PairingOffer.version,
-                           disconnect: client.disconnect)
+            ConnectionView(client: client)
                 #if DEBUG
                 .task { runTransportCheck() }
                 #endif

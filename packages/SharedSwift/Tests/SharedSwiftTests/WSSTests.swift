@@ -23,6 +23,8 @@ struct WSSEndpointTests {
 
 #if os(macOS)
 import Security
+import os
+import Vision
 
 @Suite(.serialized)
 @MainActor
@@ -110,8 +112,8 @@ struct WSSIntegrationTests {
         defer { client.disconnect() }
         let offer = try await PairingOffers().issue(host: subnet.address.debugDescription,
             port: try #require(listener.port).rawValue, certificateSHA256: String(repeating: "a", count: 64))
-        client.connect(offer: offer)
-        try await eventually { client.state != .connecting }
+        client.pair(offer: offer)
+        try await eventually { self.ended(client) }
         #expect(client.state == .failed(.tls))
         let bytes = try #require(probe.initialBytes)
         #expect(bytes.first == 0x16) // TLS Handshake record, before any HTTP Upgrade.
@@ -128,6 +130,102 @@ struct WSSIntegrationTests {
         client.connect(to: endpoint)
         try await eventually { client.state != .connecting }
         #expect(client.state == .failed(.network))
+    }
+
+    @Test func renderedQRDecodesAndAuthenticatesOnce() async throws {
+        let (server, _) = try await startServer()
+        defer { server.stop() }
+        await server.issuePairingOffer()
+        let offer = try #require(server.pairingOffer)
+        let image = try #require(try PairingQRCode.image(for: offer))
+        let request = VNDetectBarcodesRequest()
+        request.symbologies = [.qr]
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        let scanned = try #require(request.results?.first?.payloadStringValue)
+        let decoded = try PairingOffer.decodeQR(Data(scanned.utf8))
+        let roundTrip = decoded.offerID == offer.offerID && decoded.secret == offer.secret
+        #expect(roundTrip)
+        let client = PinnedWSSClient()
+        #expect(try await pair(client, decoded, on: server) == .paired)
+        #expect(server.pairingOffer == nil)
+        #expect(server.pairingState == .accepted)
+        client.pair(offer: decoded)
+        #expect(client.state == .paired)
+        #expect(try await pair(PinnedWSSClient(), decoded, on: server) == .rejected)
+    }
+
+    @Test func cancelledReplacedAndStoppedOffersCannotBeUsed() async throws {
+        let (server, _) = try await startServer()
+        defer { server.stop() }
+        await server.issuePairingOffer()
+        let original = try #require(server.pairingOffer)
+        await server.issuePairingOffer()
+        let replacement = try #require(server.pairingOffer)
+        server.cancelPairing()
+        #expect(try await pair(PinnedWSSClient(), replacement, on: server) == .rejected)
+        await server.issuePairingOffer()
+        #expect(try await pair(PinnedWSSClient(), original, on: server) == .rejected)
+        let last = try #require(server.pairingOffer)
+        server.stop()
+        #expect(server.pairingOffer == nil)
+        #expect(try await pair(PinnedWSSClient(), last, on: server) == .failed(.network))
+    }
+
+    @Test func expiredOfferIsReportedOverVerifiedWSS() async throws {
+        let (server, _) = try await startServer()
+        defer { server.stop() }
+        let start = ContinuousClock.now
+        let instant = OSAllocatedUnfairLock(initialState: start)
+        await server.issuePairingOffer(using: PairingOffers(clock: { instant.withLock { $0 } }))
+        let offer = try #require(server.pairingOffer)
+        instant.withLock { $0 = start + .seconds(120) }
+        #expect(try await pair(PinnedWSSClient(), offer, on: server) == .expired)
+        #expect(server.pairingOffer == nil)
+        #expect(try await pair(PinnedWSSClient(), offer, on: server) == .expired)
+    }
+
+    @Test func wrongSecretsExhaustOfferAndRateLimitSurvivesReissue() async throws {
+        let (server, _) = try await startServer()
+        defer { server.stop() }
+        await server.issuePairingOffer()
+        let offer = try #require(server.pairingOffer)
+        var incorrectBytes = offer.secret
+        incorrectBytes[0] ^= 0xff
+        let incorrect = try PairingOffer(offerID: offer.offerID, host: offer.host, port: offer.port,
+                                         certificateSHA256: offer.certificateSHA256,
+                                         expirySeconds: Int64(offer.expiresAt.timeIntervalSince1970), secret: incorrectBytes)
+        for _ in 0..<PairingOffers.maximumAttempts {
+            #expect(try await pair(PinnedWSSClient(), incorrect, on: server) == .rejected)
+        }
+        #expect(server.pairingOffer == nil)
+        await server.issuePairingOffer()
+        let fresh = try #require(server.pairingOffer)
+        #expect(try await pair(PinnedWSSClient(), fresh, on: server) != .paired)
+        #expect(server.pairingOffer?.offerID == fresh.offerID)
+    }
+
+    @Test func concurrentClientsCannotBothConsumeAnOffer() async throws {
+        let (server, _) = try await startServer()
+        defer { server.stop() }
+        await server.issuePairingOffer()
+        let offer = try #require(server.pairingOffer)
+        let first = PinnedWSSClient()
+        let second = PinnedWSSClient()
+        first.pair(offer: offer)
+        second.pair(offer: offer)
+        try await eventually { self.ended(first) && self.ended(second) }
+        #expect([first.state, second.state].filter { $0 == .paired }.count == 1)
+    }
+
+    private func ended(_ client: PinnedWSSClient) -> Bool {
+        ![.connecting, .verified, .authenticating].contains(client.state)
+    }
+
+    private func pair(_ client: PinnedWSSClient, _ offer: PairingOffer,
+                      on server: LocalWSSServer) async throws -> PinnedWSSClient.State {
+        client.pair(offer: offer)
+        try await eventually { self.ended(client) && !server.peerConnected }
+        return client.state
     }
 
     private func assertIdentityRejected(identity: WSSIdentity, subnet: LocalIPv4Subnet,
@@ -158,8 +256,8 @@ struct WSSIntegrationTests {
             let offer = try await PairingOffers().issue(host: subnet.address.debugDescription, port: port,
                                                        certificateSHA256: pin)
             let client = PinnedWSSClient()
-            client.connect(offer: offer)
-            try await eventually { client.state != .connecting }
+            client.pair(offer: offer)
+            try await eventually { self.ended(client) }
             #expect(client.state == .failed(.serverIdentity))
             // The server cannot receive WebSocket payloads (including secrets) without a successful upgrade.
             #expect(probe.upgrades == 0)
@@ -200,3 +298,21 @@ struct WSSIntegrationTests {
     }
 }
 #endif
+
+struct PairingMessageTests {
+    @Test func rejectsWrongMessageTypeVersionAndSecretSize() throws {
+        let id = UUID().uuidString
+        let secret = Data(repeating: 0, count: 32).base64EncodedString()
+        func request(_ type: String, _ version: Int, _ secret: String) -> PairingRequest? {
+            let json = """
+            {"type":"\(type)","version":\(version),"offerID":"\(id)","secret":"\(secret)"}
+            """
+            return PairingRequest.decode(Data(json.utf8))
+        }
+        #expect(request("pair.request", 1, secret) != nil)
+        #expect(request("action.execute", 1, secret) == nil)
+        #expect(request("pair.request", 2, secret) == nil)
+        #expect(request("pair.request", 1, "AA==") == nil)
+        #expect(PairingReply.decode(Data(#"{"type":"pair.result","version":2,"result":"accepted"}"#.utf8)) == nil)
+    }
+}
