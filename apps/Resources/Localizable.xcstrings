@@ -11,6 +11,16 @@
         }
       }
     },
+    "Authenticating session": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 인증 중"
+          }
+        }
+      }
+    },
     "Camera access denied": {
       "localizations": {
         "ko": {
@@ -111,6 +121,16 @@
         }
       }
     },
+    "Current session status: authenticated": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 세션 상태: 인증 완료"
+          }
+        }
+      }
+    },
     "Disconnect": {
       "localizations": {
         "ko": {
@@ -191,12 +211,42 @@
         }
       }
     },
+    "Mac identity changed or could not be verified. Remove it and scan a new QR.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 신원을 확인할 수 없습니다. 기존 등록을 해제하고 새 QR을 스캔하세요."
+          }
+        }
+      }
+    },
     "Mac identity could not be verified": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "Mac의 신원을 확인할 수 없음"
+          }
+        }
+      }
+    },
+    "Mac removed and server revocation confirmed": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 연결 해제 및 서버 철회 확인"
+          }
+        }
+      }
+    },
+    "Mac removed here. Server revocation unconfirmed.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 Mac을 해제했습니다. 서버 철회는 확인하지 못했습니다."
           }
         }
       }
@@ -321,6 +371,66 @@
         }
       }
     },
+    "Reconnecting to Mac": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에 재연결 중"
+          }
+        }
+      }
+    },
+    "Remove Mac": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 연결 해제"
+          }
+        }
+      }
+    },
+    "Retry connection": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 다시 시도"
+          }
+        }
+      }
+    },
+    "Revoke mobile session": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모바일 세션 철회"
+          }
+        }
+      }
+    },
+    "Revoking registration": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "등록 철회 중"
+          }
+        }
+      }
+    },
+    "Saved address unavailable. Retry or remove the Mac to scan a new QR.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장된 주소에 연결할 수 없습니다. 다시 시도하거나 기존 등록을 해제하고 새 QR을 스캔하세요."
+          }
+        }
+      }
+    },
     "Scan pairing QR": {
       "localizations": {
         "ko": {
@@ -347,6 +457,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "보안 연결 완료"
+          }
+        }
+      }
+    },
+    "Server revoked the session. Local Keychain removal failed.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버에서 세션을 철회했지만 이 기기의 Keychain 항목을 삭제하지 못했습니다."
+          }
+        }
+      }
+    },
+    "Session connected": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 연결 완료"
+          }
+        }
+      }
+    },
+    "Session storage unavailable": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 저장소에 접근할 수 없음"
+          }
+        }
+      }
+    },
+    "Session storage unavailable. Check Keychain or retry removal.": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 저장소에 접근할 수 없습니다. Keychain을 확인하거나 다시 해제하세요."
           }
         }
       }
@@ -387,6 +537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "서버 정지"
+          }
+        }
+      }
+    },
+    "The Mac revoked this session": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에서 이 세션을 철회함"
           }
         }
       }

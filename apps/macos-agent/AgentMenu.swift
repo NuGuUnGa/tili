@@ -36,7 +36,11 @@ struct AgentMenu: View {
                     "--wss-check \(endpoint.host) \(endpoint.port) \(endpoint.certificateSHA256)", forType: .string)
             }
             #endif
-            pairingControls
+            if server.sessionAuthenticated {
+                Text("Session connected")
+            } else {
+                pairingControls
+            }
             Button("Stop server", action: server.stop)
         case .failed(let failure):
             switch failure {
@@ -45,6 +49,12 @@ struct AgentMenu: View {
             case .listener: Text("Could not start the WSS server")
             }
             Button("Start local WSS server", action: start)
+        }
+        if server.hasRegistration || server.sessionStorageUnavailable {
+            Button("Revoke mobile session", action: server.revokeRegistration)
+        }
+        if server.sessionStorageUnavailable {
+            Text("Session storage unavailable")
         }
         Divider()
         Button("Quit tili Agent", action: quit)

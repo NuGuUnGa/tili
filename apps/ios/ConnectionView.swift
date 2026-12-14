@@ -19,17 +19,26 @@ struct ConnectionView: View {
             Label(title, systemImage: "desktopcomputer")
         } description: {
             if client.state == .paired {
-                Text("QR accepted. This app does not keep a session yet.")
+                Text("Current session status: authenticated")
             } else {
                 Text("QR protocol v\(PairingOffer.version)")
             }
         } actions: {
-            switch client.state {
-            case .connecting, .verified, .authenticating, .paired:
-                Button("Disconnect", action: client.disconnect)
-            default:
-                Button("Scan pairing QR") { requestCamera() }
-                    .disabled(requestingCamera || scanning)
+            if client.hasRegistration {
+                Button("Remove Mac") { client.forgetRegistration() }
+                    .disabled(client.state == .revoking)
+                if client.state == .failed(.network) || client.state == .failed(.timedOut)
+                    || client.state == .failed(.localNetworkDenied) {
+                    Button("Retry connection", action: client.restoreSession)
+                }
+            } else {
+                switch client.state {
+                case .connecting, .verified, .authenticating:
+                    Button("Disconnect", action: client.disconnect)
+                default:
+                    Button("Scan pairing QR") { requestCamera() }
+                        .disabled(requestingCamera || scanning)
+                }
             }
             if notice == .cameraDenied || client.state == .failed(.localNetworkDenied) {
                 Button("Open Settings") {
@@ -97,21 +106,28 @@ struct ConnectionView: View {
         return switch client.state {
         case .idle: "No Mac connected"
         case .connecting: "Verifying Mac"
+        case .reconnecting: "Reconnecting to Mac"
         case .verified: "Secure transport connected"
-        case .authenticating: "Verifying pairing QR"
-        case .paired: "Pairing verified"
+        case .authenticating: "Authenticating session"
+        case .paired: "Session connected"
         case .rejected: "Pairing rejected. Request a new QR."
         case .expired: "Pairing QR expired"
         case .closed: "Connection closed"
+        case .revoking: "Revoking registration"
+        case .revoked: "The Mac revoked this session"
+        case .removedConfirmed: "Mac removed and server revocation confirmed"
+        case .removedUnconfirmed: "Mac removed here. Server revocation unconfirmed."
         case .failed(let failure):
             switch failure {
             case .invalidEndpoint: "Invalid local address"
-            case .serverIdentity: "Mac identity could not be verified"
+            case .serverIdentity: "Mac identity changed or could not be verified. Remove it and scan a new QR."
             case .tls: "Secure connection failed"
-            case .network: "Network connection failed"
+            case .network: "Saved address unavailable. Retry or remove the Mac to scan a new QR."
             case .localNetworkDenied: "Local network access denied"
             case .timedOut: "Connection timed out"
             case .unexpectedMessage: "Unexpected server message"
+            case .storage: "Session storage unavailable. Check Keychain or retry removal."
+            case .revocationCleanup: "Server revoked the session. Local Keychain removal failed."
             }
         }
     }
