@@ -4,6 +4,7 @@ import Network
 import Security
 
 enum WSSParameters {
+    static let messageLimit = 1024
     static func fingerprint(of certificate: SecCertificate) -> String {
         SHA256.hash(data: SecCertificateCopyData(certificate) as Data)
             .map { String(format: "%02x", $0) }.joined()
@@ -17,7 +18,7 @@ enum WSSParameters {
         let webSocket = NWProtocolWebSocket.Options()
         webSocket.autoReplyPing = true
         // Bound incoming frames before decoding the pairing envelope.
-        webSocket.maximumMessageSize = 1024
+        webSocket.maximumMessageSize = messageLimit
         let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         parameters.preferNoProxies = true
         parameters.defaultProtocolStack.applicationProtocols.insert(webSocket, at: 0)

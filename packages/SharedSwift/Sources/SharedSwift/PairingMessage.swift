@@ -22,23 +22,29 @@ struct PairingRequest: Codable {
 }
 
 enum PairingResult: String, Codable {
-    case accepted, rejected, expired
+    case accepted, rejected, expired, storageUnavailable
 }
 
-struct PairingReply: Encodable {
-    private let type = "pair.result"
-    private let version = PairingOffer.version
+struct PairingReply: Codable {
+    let type: String
+    let version: Int
     let result: PairingResult
+    let credentials: SessionCredentials?
 
-    // A separate decode view verifies the discriminator and version instead of ignoring fixed values.
-    static func decode(_ data: Data) -> PairingResult? {
-        struct WireReply: Decodable {
-            let type: String
-            let version: Int
-            let result: PairingResult
-        }
-        guard let reply = try? JSONDecoder().decode(WireReply.self, from: data),
+    init(result: PairingResult, credentials: SessionCredentials? = nil) {
+        type = "pair.result"
+        version = PairingOffer.version
+        self.result = result
+        self.credentials = credentials
+    }
+
+    static func decode(_ data: Data) -> Self? {
+        guard data.count <= WSSParameters.messageLimit,
+              let reply = try? JSONDecoder().decode(Self.self, from: data),
               reply.type == "pair.result", reply.version == PairingOffer.version else { return nil }
-        return reply.result
+        guard reply.result == .accepted ? reply.credentials?.isValid == true : reply.credentials == nil else {
+            return nil
+        }
+        return reply
     }
 }

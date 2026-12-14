@@ -3,14 +3,25 @@ import SwiftUI
 
 @main
 struct TiliApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var client = PinnedWSSClient()
 
     var body: some Scene {
         WindowGroup {
             ConnectionView(client: client)
-                #if DEBUG
-                .task { runTransportCheck() }
-                #endif
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    if phase == .active {
+                        #if DEBUG
+                        if ProcessInfo.processInfo.arguments.contains("--wss-check") {
+                            runTransportCheck()
+                            return
+                        }
+                        #endif
+                        client.setForeground(true)
+                    } else if phase == .background {
+                        client.setForeground(false)
+                    }
+                }
         }
     }
 

@@ -32,8 +32,53 @@ public final class LocalWSSServer: ObservableObject {
     private var listener: NWListener?
     private var peer: NWConnection?
     private var peerDeadline: Task<Void, Never>?
+    private let registry: SessionRegistry
+    private var pendingDevice: UUID?
+    @Published public private(set) var sessionAuthenticated = false
+    @Published public private(set) var hasRegistration = false
+    @Published public private(set) var sessionStorageUnavailable = false
 
-    public init() {}
+    public convenience init() {
+        self.init(storage: SessionKeychain(service: "com.nuguunga.tili.agent.session"))
+    }
+
+    init(storage: any SessionStorage) {
+        registry = SessionRegistry(storage: storage)
+        refreshRegistration()
+    }
+
+    private func refreshRegistration() {
+        do {
+            hasRegistration = try registry.status() == .active
+            sessionStorageUnavailable = false
+        } catch {
+            sessionStorageUnavailable = true
+        }
+    }
+
+    public func revokeRegistration() {
+        cancelPairing()
+        let wasAuthenticated = sessionAuthenticated
+        sessionAuthenticated = false
+        let result = revokeStoredRegistration()
+        if wasAuthenticated, result == .revoked, let peer {
+            reply(SessionMessage(.revokeResult, result: .revoked), on: peer, keepOpen: false)
+        } else {
+            finishPeer(sendClose: peerConnected)
+        }
+    }
+
+    private func revokeStoredRegistration() -> SessionMessage.Result {
+        do {
+            try registry.revoke()
+            hasRegistration = false
+            sessionStorageUnavailable = false
+            return .revoked
+        } catch {
+            sessionStorageUnavailable = true
+            return .storageUnavailable
+        }
+    }
 
     /// Bind to the selected Wi-Fi interface's IPv4 address and accept only peers on its subnet.
     public func start(interfaceName: String?) {
@@ -51,12 +96,12 @@ public final class LocalWSSServer: ObservableObject {
         }
     }
 
-    func start(on subnet: LocalIPv4Subnet, identity: WSSIdentity) throws {
+    func start(on subnet: LocalIPv4Subnet, identity: WSSIdentity, port: NWEndpoint.Port = .any) throws {
         guard listener == nil else { return }
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_local_identity(tls.securityProtocolOptions, identity.tlsIdentity)
         let parameters = WSSParameters.parameters(tls: tls)
-        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(subnet.address), port: .any)
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(subnet.address), port: port)
         let listener = try NWListener(using: parameters)
         let fingerprint = WSSParameters.fingerprint(of: identity.certificate)
         self.listener = listener
@@ -190,7 +235,14 @@ public final class LocalWSSServer: ObservableObject {
                 case .closed:
                     self.finishPeer(sendClose: true)
                 case .binary:
-                    self.handlePairing(data, on: connection)
+                    guard let data else { self.finishPeer(); return }
+                    if let message = SessionMessage.decode(data) {
+                        self.handleSession(message, on: connection)
+                    } else if !self.sessionAuthenticated && self.pendingDevice == nil {
+                        self.handlePairing(data, on: connection)
+                    } else {
+                        self.finishPeer()
+                    }
                 case .failed, .unsupported:
                     self.finishPeer()
                 }
@@ -198,16 +250,9 @@ public final class LocalWSSServer: ObservableObject {
         }
     }
 
-    private func handlePairing(_ data: Data?, on connection: NWConnection) {
+    private func handlePairing(_ data: Data, on connection: NWConnection) {
         // One request per WSS connection, at most five frames reaching the pairing handler in any ten seconds.
-        let now = ContinuousClock.now
-        attemptTimes.removeAll { $0.duration(to: now) >= .seconds(10) }
-        guard attemptTimes.count < PairingOffers.maximumAttempts else {
-            finishPeer()
-            return
-        }
-        attemptTimes.append(now)
-        guard let data, let request = PairingRequest.decode(data) else {
+        guard takeAuthenticationAttempt(), let request = PairingRequest.decode(data) else {
             finishPeer()
             return
         }
@@ -217,12 +262,23 @@ public final class LocalWSSServer: ObservableObject {
             let redemption = await issuer?.authenticate(offerID: request.offerID, secret: request.secret)
             guard let self else { return }
             var result: PairingResult = .rejected
+            var credentials: SessionCredentials?
             if let issuer, self.authority === issuer {
                 switch redemption {
                 case .accepted:
                     self.cancelPairing()
-                    self.pairingState = .accepted
-                    result = .accepted
+                    guard let connection, self.peer === connection else { return }
+                    do {
+                        let issued = try self.registry.issue()
+                        credentials = issued
+                        self.pendingDevice = issued.deviceID
+                        self.hasRegistration = false
+                        result = .accepted
+                    } catch {
+                        self.sessionStorageUnavailable = true
+                        self.pairingState = .unavailable
+                        result = .storageUnavailable
+                    }
                 case .expired:
                     self.markOfferExpired()
                     result = .expired
@@ -232,13 +288,67 @@ public final class LocalWSSServer: ObservableObject {
                 }
             }
             guard let connection, self.peer === connection else { return }
-            guard let reply = try? JSONEncoder().encode(PairingReply(result: result)) else {
-                self.finishPeer()
+            self.reply(PairingReply(result: result, credentials: credentials), on: connection,
+                       keepOpen: result == .accepted)
+        }
+    }
+
+    private func takeAuthenticationAttempt() -> Bool {
+        let now = ContinuousClock.now
+        attemptTimes.removeAll { $0.duration(to: now) >= .seconds(10) }
+        guard attemptTimes.count < PairingOffers.maximumAttempts else { return false }
+        attemptTimes.append(now)
+        return true
+    }
+
+    private func handleSession(_ message: SessionMessage, on connection: NWConnection) {
+        switch message.type {
+        case .authenticate:
+            guard !sessionAuthenticated, let credentials = message.credentials,
+                  pendingDevice != nil || takeAuthenticationAttempt() else {
+                finishPeer()
                 return
             }
-            WSSParameters.sendPairingMessage(reply, on: connection) { [weak self, weak connection] error in
-                MainActor.assumeIsolated {
-                    guard let self, let connection, self.peer === connection else { return }
+            let result: SessionMessage.Result
+            do {
+                result = try registry.authenticate(credentials, pendingID: pendingDevice)
+            } catch {
+                sessionStorageUnavailable = true
+                result = .storageUnavailable
+            }
+            if result == .accepted {
+                if pendingDevice != nil { pairingState = .accepted }
+                pendingDevice = nil
+                sessionAuthenticated = true
+                hasRegistration = true
+                sessionStorageUnavailable = false
+                peerDeadline?.cancel()
+                peerDeadline = nil
+            }
+            reply(SessionMessage(.authResult, result: result), on: connection, keepOpen: result == .accepted)
+        case .snapshot:
+            guard sessionAuthenticated else { finishPeer(); return }
+            reply(SessionMessage(.snapshotResult, result: .accepted), on: connection, keepOpen: true)
+        case .revoke:
+            guard sessionAuthenticated else { finishPeer(); return }
+            // Remove in-memory permission before attempting durable revocation or acknowledging it.
+            sessionAuthenticated = false
+            cancelPairing()
+            let result = revokeStoredRegistration()
+            reply(SessionMessage(.revokeResult, result: result), on: connection, keepOpen: false)
+        default:
+            finishPeer()
+        }
+    }
+
+    private func reply(_ message: some Encodable, on connection: NWConnection, keepOpen: Bool) {
+        guard let payload = try? JSONEncoder().encode(message) else { finishPeer(); return }
+        WSSParameters.sendPairingMessage(payload, on: connection) { [weak self, weak connection] error in
+            MainActor.assumeIsolated {
+                guard let self, let connection, self.peer === connection else { return }
+                if error == nil && keepOpen {
+                    self.receive(on: connection)
+                } else {
                     self.finishPeer(sendClose: error == nil)
                 }
             }
@@ -251,6 +361,12 @@ public final class LocalWSSServer: ObservableObject {
         let previous = peer
         peer = nil
         peerConnected = false
+        sessionAuthenticated = false
+        if let pendingDevice {
+            self.pendingDevice = nil
+            do { try registry.discardPending(pendingDevice) }
+            catch { sessionStorageUnavailable = true }
+        }
         if let previous {
             if sendClose { WSSParameters.close(previous) }
             else { previous.cancel() }
